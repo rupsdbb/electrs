@@ -1,0 +1,99 @@
+name: electrs
+
+on:
+  push:
+    branches:
+      - 'blake2b-*'
+  pull_request:
+  schedule:
+    - cron: "0 0 * * *" # once a day
+
+env:
+  # RocksDB 9.10 (built from source by rust-librocksdb-sys) uses uint64_t in
+  # db/blob/blob_file_meta.h without including <cstdint>; GCC 15 (Ubuntu 26.04
+  # runners) no longer provides it through other headers and rejects the file.
+  CXXFLAGS: -include cstdint
+
+jobs:
+  build:
+    name: Build
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        build-args:
+          [
+            --locked --no-default-features,
+            --locked
+          ]
+        include:
+          - os: ubuntu-latest
+            build-args: --locked --features metrics_process
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install Rust
+        run: rustup component add rustfmt clippy
+
+      - name: Install other dependencies
+        run: sudo apt install build-essential libclang-dev
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Build
+        run: cargo build ${{ matrix.build-args }} --all
+
+      - name: Test
+        run: cargo test  ${{ matrix.build-args }} --all
+
+      - name: Clippy
+        run: cargo clippy -- -D warnings
+
+  integration:
+    name: Integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Build
+        run: docker build -f Dockerfile.ci . --rm -t electrs:tests
+      - name: Test
+        run: docker run -v $PWD/contrib/:/contrib -v $PWD/tests/:/tests --rm electrs:tests bash /tests/run.sh
+
+  knots:
+    name: Bitcoin Knots regtest (BLAKE2b)
+    runs-on: ubuntu-latest
+    env:
+      # Bitcoin Knots 29.5.1 for x86_64 Linux; SHA-256 from its SHA256SUMS, which is signed by
+      # Luke Dashjr (1A3E 761F 19D2 CC77 85C5 502E A291 A2C4 5D0C 504A) and other builders.
+      KNOTS_URL: https://bitcoinknots.org/files/29.x/29.5.1.knots20260508/bitcoin-29.5.1.knots20260508-x86_64-linux-gnu.tar.gz
+      KNOTS_SHA256: 7a15eca0ea948d3ec162e571551374ebe4b41e5c0daa88f58d48a03ef3f1b93a
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install other dependencies
+        run: sudo apt install build-essential libclang-dev
+
+      - name: Bitcoin Knots
+        run: |
+          curl -fsSL -o knots.tar.gz "$KNOTS_URL"
+          echo "$KNOTS_SHA256  knots.tar.gz" | sha256sum -c -
+          mkdir knots && tar -xzf knots.tar.gz -C knots --strip-components=1
+          knots/bin/bitcoind -version | head -1
+
+      - name: Build
+        run: cargo build --locked
+
+      - name: Regtest across the BLAKE2b fork
+        run: python3 tests/knots-regtest.py target/debug/electrs knots/bin/bitcoind knots/bin/bitcoin-cli --vectors knots-vectors.json
+
+      - name: Header vectors from Knots
+        run: KNOTS_NODE_VECTORS=knots-vectors.json cargo test --locked knots_node_vectors -- --nocapture

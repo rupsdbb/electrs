@@ -1,0 +1,17 @@
+target
+/db*/
+_*/
+*.log
+*.sublime*
+*~
+*.pyc
+.env
+*.dat
+electrs.toml
+data/
+tests/bitcoin-*
+tests/bin
+.idea/
+*.txt
+*.json
+!src/knots_vectors.json
