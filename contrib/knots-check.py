@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check a BLAKE2b-capable electrs over the Electrum protocol.
-usage: electrs-check.py [host] [port]   (default 127.0.0.1 50002)"""
+usage: knots-check.py [host] [port]   (default 127.0.0.1 50002)"""
 import hashlib, json, socket, sys
 
 HOST = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
@@ -52,4 +52,6 @@ found = [h for h in hist if h.get("tx_hash") == COINBASE_961672]
 check("payout scripthash history has the 961672 coinbase", bool(found), f"{len(hist)} entries; coinbase at height {found[0]['height'] if found else '?'}")
 tx = call("blockchain.transaction.get", [COINBASE_961672]); check("coinbase tx retrievable", isinstance(tx, str) and len(tx) > 200, f"{len(tx)//2} bytes")
 bal = call("blockchain.scripthash.get_balance", [scripthash]); print("payout balance (sats):", bal)
-print("ALL PASS" if ok else "SOME CHECKS FAILED")
+if not ok:
+    sys.exit("SOME CHECKS FAILED")
+print("ALL PASS")
