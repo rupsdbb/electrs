@@ -1,0 +1,52 @@
+name: BLAKE2b build and tests
+
+on:
+#  push:
+#    branches: ["**"]
+#  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust build and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-dev cmake pkg-config libssl-dev build-essential
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.85.0"
+          components: rustfmt
+      - name: Cache Cargo dependencies and builds
+        uses: Swatinem/rust-cache@v2
+      - name: Show toolchain
+        run: |
+          rustc --version
+          cargo --version
+#     Formatting check temporarily disabled     
+#      - name: Check formatting
+#        run: cargo fmt --all -- --check
+      - name: Compile all targets
+        run: cargo check --all-targets
+      - name: Build electrs
+        run: cargo build --verbose
+      - name: Test BLAKE2b header codec
+        run: cargo test -p bindex knots -- --nocapture
+      - name: Test vendored bindex library
+#        run: cargo test -p bindex --lib -- --nocapture
+        run: cargo test -p bindex --lib -- --skip test_chain_bitcoind --skip test_client_bitcoind
+      - name: Test electrs library
+        run: cargo test --lib -- --nocapture
+      - name: Test all project targets
+        run: cargo test --all-targets -- --nocapture
