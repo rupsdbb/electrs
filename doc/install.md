@@ -6,7 +6,7 @@
 ```bash
 $ sudo apt update
 $ sudo apt install -y build-essential libclang-dev git cargo
-$ git clone -b blake2b-0.11 https://github.com/rupsdbb/electrs.git
+$ git clone https://github.com/rupsdbb/electrs.git
 $ cd electrs
 $ cargo build --locked --release
 $ ./target/release/electrs --version  # should print the latest version
@@ -174,7 +174,7 @@ The easiest way is to run `cargo install cfg_me`.
 #### Download electrs
 
 ```bash
-$ git clone -b blake2b-0.11 https://github.com/rupsdbb/electrs.git
+$ git clone https://github.com/rupsdbb/electrs.git
 $ cd electrs
 ```
 

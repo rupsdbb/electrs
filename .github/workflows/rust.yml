@@ -3,6 +3,7 @@ name: electrs
 on:
   push:
     branches:
+      - main
       - 'blake2b-*'
   pull_request:
   schedule:

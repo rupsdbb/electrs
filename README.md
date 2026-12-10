@@ -8,11 +8,13 @@ The code is taken from [romanz/electrs](https://github.com/romanz/electrs) (rele
 
 ### Running it against a Knots node
 
-1. Build as upstream ([doc/install.md](doc/install.md)): `git clone -b blake2b-0.11 https://github.com/rupsdbb/electrs.git && cd electrs && cargo build --locked --release`.
+1. Build as upstream ([doc/install.md](doc/install.md)): `git clone https://github.com/rupsdbb/electrs.git && cd electrs && cargo build --locked --release`.
 2. Configure as upstream ([doc/config.md](doc/config.md)); nothing is BLAKE2b-specific. The node must be Bitcoin Knots 29.4.1 or later. An unpatched electrs against that node crash-loops at the first v2 header.
 3. Start with a fresh `db_dir`. Whether a database left by an unpatched electrs can be continued is untested.
 4. Check it: `python3 contrib/knots-check.py 127.0.0.1 50001` runs nine Electrum calls against the server: the tip is a 164-byte header with the v2 bit, 961639 is still 80 bytes, 961640 is 164, `block.headers` across the fork concatenates both sizes, and a scripthash history and coinbase transaction from a BLAKE2b block come back.
 5. mempool: point the backend's `ELECTRUM` block in `mempool-config.json` at it (`HOST`, `PORT`, `TLS_ENABLED: false` for a plain local socket). The rest of the mempool side is in [jasonsopko/mempool, branch `knots-blake2b`](https://github.com/jasonsopko/mempool/blob/knots-blake2b/KNOTS-BLAKE2B.md).
+
+Branches: `main` (the default) is electrs 0.11 with BLAKE2b support and is what releases are tagged from. [`v0.12.x`](https://github.com/rupsdbb/electrs/tree/v0.12.x) is an experimental, unverified move to electrs 0.12.1 (see its README); it shares no history with `main` and will only be merged into it once it works against a Bitcoin Knots node, since 0.12 needs a fresh index and REST features Knots does not have yet.
 
 More: [doc/knots-blake2b.md](doc/knots-blake2b.md) (index compatibility between releases, the tests and how to run them against a Knots node, release verification).
 
@@ -32,7 +34,7 @@ Fetch it from https://github.com/rupsdbb.gpg, then `git verify-tag v0.11.1-blake
 
 # Electrum Server in Rust
 
-[![CI](https://github.com/rupsdbb/electrs/actions/workflows/rust.yml/badge.svg?branch=blake2b-0.11)](https://github.com/rupsdbb/electrs/actions)
+[![CI](https://github.com/rupsdbb/electrs/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/rupsdbb/electrs/actions)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/rupsdbb/electrs/compare)
 [![crates.io](https://img.shields.io/crates/v/electrs.svg)](https://crates.io/crates/electrs)
 [![gitter.im](https://badges.gitter.im/romanz/electrs.svg)](https://gitter.im/romanz/electrs)
