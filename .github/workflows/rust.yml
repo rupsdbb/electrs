@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - 'blake2b-*'
+      - v0.11.x
   pull_request:
   schedule:
     - cron: "0 0 * * *" # once a day

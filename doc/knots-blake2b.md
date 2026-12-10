@@ -36,7 +36,7 @@ Vector files come from Knots itself, not from another electrs:
 a running node (read-only RPC), e.g. mainnet `961600 961700` across the fork.
 
 CI (`.github/workflows/rust.yml`) runs the cargo tests, formatting and clippy on every push
-to `main` or a `blake2b-*` branch, and the `knots` job runs `tests/knots-regtest.py` against Bitcoin
+to `main` or `v0.11.x`, and the `knots` job runs `tests/knots-regtest.py` against Bitcoin
 Knots 29.5.1 (release binary, pinned by SHA-256 from its signed `SHA256SUMS`) and checks the
 resulting vectors with `knots_node_vectors`.
 
