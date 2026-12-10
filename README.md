@@ -2,8 +2,8 @@
 
 This branch is an **unverified** attempt to carry Bitcoin Knots BLAKE2b (164-byte header v2)
 support onto romanz/electrs 0.12.1, whose indexing moved into the bindex library. The
-supported code is on branch [`blake2b-0.11`](https://github.com/rupsdbb/electrs/tree/blake2b-0.11);
-releases are tagged only there.
+supported code is on [`main`](https://github.com/rupsdbb/electrs/tree/main) (developed on
+[`v0.11.x`](https://github.com/rupsdbb/electrs/tree/v0.11.x)); releases are tagged only on `main`.
 
 - Based on [romanz/electrs](https://github.com/romanz/electrs) 0.12.1 and
   [romanz/bindex-rs](https://github.com/romanz/bindex-rs) 0.1.3 (vendored in `vendor/bindex`
